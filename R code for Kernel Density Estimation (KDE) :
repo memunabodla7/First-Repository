@@ -1,0 +1,170 @@
+
+
+install.packages ("sf")
+
+install.packages ("tmap")
+
+install.packages ("terra")
+
+install.packages ("dplyr")
+
+install.packages ("gstat")
+
+#load file
+
+library (sf)
+
+library (tmap)
+
+library (terra)
+
+library (dplyr)
+
+library (gstat)
+
+setwd("R:/GEOG561/Students/aslamm/LAB/DrJohnSnow_SHP")
+
+install.packages ("spatstat")
+
+library(spatstat)         # classes and functions for spatial point pattern analysis
+
+
+#Read datasets 
+
+cholera_deaths<-read_sf ("./CholeraDeaths.shp")
+
+waterpumps<-read_sf ("./WaterPumps.shp")
+
+
+cd<-cholera_deaths
+
+head (cd)
+
+
+# set graphical parameters to a row of 3; then plot the three ppp from spatstat
+
+par(mfrow = c(1,1))
+
+
+plot (cd["Count"] , main = 'Cholera Deaths', axes=TRUE)
+
+# Basic information about the ppp
+
+cd
+
+#Density based analysis
+
+cases<-cd$Count
+
+head (cases)
+
+
+# convert sf object to ppp object
+
+cd_ppp <-as.ppp(cd)
+
+cd_ppp
+
+plot(cd_ppp, main="Cholera Deaths", axes=TRUE)
+
+
+# set display for 1 row with 3 plots
+
+par(mfrow = c(1,1))
+
+# create a quadrat object with default quadrats
+
+Q <- quadratcount(cd_ppp)
+
+
+# plot the quadrat object, specify title & size of title
+
+plot(Q, main="cd-default", cex=0.75)
+
+# add the points for cd to the plot in red, symbol 20
+
+plot(cd_ppp, add=TRUE, col='red', pch=20)
+
+
+# same as above, but specify 3 quadrats x 3 quadrats
+
+Q_3x3 <- quadratcount(cd, nx=3, ny=3)
+
+plot(Q_3x3, main="cd-3x3 ", cex=0.75)
+
+plot(cd_ppp, add=TRUE, col='red', pch=20)
+
+
+# same as above, but specify 10 quadrats x 10 quadrats
+
+Q_10x10 <- quadratcount(cd, nx=10, ny=10)
+
+plot(Q_10x10, main="cd-10x10 ", cex=0.75)
+
+plot(cd_ppp, add=TRUE, col='red', pch=20)
+
+
+# calculate density for each quadrat Q, and plot density as an image
+
+plot(intensity(Q, image=TRUE), main ="cd-dens", las=1 )
+
+plot(intensity(Q_3x3, image=TRUE), main ="cd-dens3x3", las=1 )
+
+plot(intensity(Q_10x10, image=TRUE), main ="cd-dens10x10", las=1 )
+
+
+par(mfrow = c(2,3))
+
+
+# bandwith 0.05
+
+d05 <- density(cd_ppp, sigma = 0.05)
+
+plot(d05, main="sigma=0.05")
+
+contour(d05, add = T)
+
+# bandwidth 0.1
+
+d10 <- density(cd_ppp, sigma = 0.1)
+
+plot(d10, main="sigma=0.10")
+
+contour(d10, add = T)
+
+
+# bandwidth 0.25
+
+d25 <- density(cd_ppp, sigma = 0.25)
+
+
+plot(d25, main="sigma=0.25")
+
+contour(d25, add = T)
+
+
+# use default sigma (not specified)
+
+def <-density(cd_ppp)
+
+plot(def, main="sigma=default")
+
+contour(def, add=T)
+
+
+# specify sigma with bw.diggle() function
+
+d_diggle <-density(cd, bw.diggle(cd_ppp))
+
+plot(d_diggle, main=paste("sigma=", as.character(round(bw.diggle(cd_ppp),2))))
+
+contour(d_diggle, add=T)
+
+
+# specify sigma with bw.ppl() function
+
+d_ppl <-density(cd, bw.ppl(cd_ppp))
+
+plot(d_ppl, main=paste("sigma=", as.character(round(bw.ppl(cd_ppp),2))))
+
+contour(d_ppl, add=T)
